@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>QazaqInflation — инфляция в Казахстане</title>
+  <meta name="description" content="Интерактивная визуализация инфляции и потребительских цен в Казахстане по официальным данным БНС.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="home" data-title-key="meta.title.home">
+  <div id="site-header"></div>
+
+  <main id="main" tabindex="-1">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="wrap hero__grid">
+        <div>
+          <h1 id="heroTitle" data-i18n="home.title">Инфляция в Казахстане: 9,2% в ноябре 2026</h1>
+          <p class="hero__lead" data-i18n="home.lead"></p>
+          <div class="btns">
+            <a class="btn btn--primary" href="dynamics.html" data-i18n="home.ctaDyn">Смотреть динамику</a>
+            <a class="btn btn--secondary" href="ai-analysis.html#calc" data-i18n="home.ctaCalc">Рассчитать корзину</a>
+          </div>
+        </div>
+        <figure class="hero__fig">
+          <!-- AI-иллюстрация Adobe Firefly (художественная, не статистический график) -->
+          <div class="ill ill--wide">
+            <img class="ill__img" src="assets/images/ai-gallery-inflation.webp" width="1376" height="768" fetchpriority="high" decoding="async" alt="" data-i18n-attr="alt:gal.1.alt">
+          </div>
+          <figcaption data-i18n="home.illCaption"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Показатели: главный — годовая инфляция; рядом три коротких вывода -->
+    <section class="band band--tint" aria-labelledby="kpiTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="kpiTitle" data-i18n="home.kpiTitle"></h2>
+        </div>
+        <div class="kpi-row" id="kpis"></div>
+        <p class="meta" style="margin-top:14px;border-top:0">
+          <span><b data-i18n="chart.period"></b>: 11.2026</span>
+          <span><b data-i18n="chart.unit"></b>: <span data-i18n="unit.yoy"></span>; <span data-i18n="unit.pp"></span></span>
+          <span><b data-i18n="chart.source"></b>: <a href="https://stat.gov.kz/ru/industries/economy/prices/publications/358651/" target="_blank" rel="noopener" data-i18n="src.bns"></a></span>
+        </p>
+
+        <!-- Аналитический текст: выводы видны сразу, описание и анализ — по запросу -->
+        <div class="analysis-short" style="margin-top:32px">
+          <h2 id="anTitle" style="font-size:clamp(22px,2.6vw,28px)" data-i18n="home.analysisTitle"></h2>
+          <p class="subhead" data-i18n="home.a3.h"></p>
+          <ul class="takeaways">
+            <li data-i18n="home.c1"></li>
+            <li data-i18n="home.c2"></li>
+            <li data-i18n="home.c3"></li>
+          </ul>
+          <details class="more more--plain" style="margin-top:16px">
+            <summary data-i18n="home.more"></summary>
+            <div class="more__body">
+              <div>
+                <h3 data-i18n="home.a1.h"></h3>
+                <p data-i18n="home.a1.p"></p>
+              </div>
+              <div>
+                <h3 data-i18n="home.a2.h"></h3>
+                <ul style="padding-left:1.1em;margin:0">
+                  <li data-i18n="home.a2.li1"></li>
+                  <li data-i18n="home.a2.li2"></li>
+                  <li data-i18n="home.a2.li3"></li>
+                </ul>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Что исследовать дальше: три маршрута -->
+    <section class="band" aria-labelledby="exTitle">
+      <div class="wrap">
+        <h2 id="exTitle" data-i18n="home.exploreTitle"></h2>
+        <div class="routes">
+          <a class="route" href="dynamics.html"><h3 data-i18n="home.ex.dyn.h"></h3><p data-i18n="home.ex.dyn.p"></p><span class="route__go" aria-hidden="true">→</span></a>
+          <a class="route" href="regions.html"><h3 data-i18n="home.ex.reg.h"></h3><p data-i18n="home.ex.reg.p"></p><span class="route__go" aria-hidden="true">→</span></a>
+          <a class="route" href="ai-analysis.html"><h3 data-i18n="home.ex.ai.h"></h3><p data-i18n="home.ex.ai.p"></p><span class="route__go" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI-галерея (Adobe Firefly) — второстепенный блок -->
+    <section class="band band--tint band--quiet" id="gallery" aria-labelledby="galTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="galTitle" data-i18n="gal.title">AI-галерея</h2>
+          <p data-i18n="gal.lead"></p>
+        </div>
+        <ul class="gallery" role="list">
+          <li class="gal-card">
+            <button type="button" class="gal-card__btn" data-gal="0" aria-haspopup="dialog">
+              <img src="assets/images/ai-gallery-inflation.webp" width="1376" height="768" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:gal.1.alt">
+              <span class="gal-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+              <span class="sr-only" data-i18n="gal.zoom"></span>
+            </button>
+            <div class="gal-card__body">
+              <h3 data-i18n="gal.1.h"></h3>
+              <p data-i18n="gal.1.p"></p>
+              <p class="gal-card__credit" data-i18n="gal.credit"></p>
+            </div>
+          </li>
+          <li class="gal-card">
+            <button type="button" class="gal-card__btn" data-gal="1" aria-haspopup="dialog">
+              <img src="assets/images/ai-gallery-regions.webp" width="1376" height="768" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:gal.2.alt">
+              <span class="gal-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+              <span class="sr-only" data-i18n="gal.zoom"></span>
+            </button>
+            <div class="gal-card__body">
+              <h3 data-i18n="gal.2.h"></h3>
+              <p data-i18n="gal.2.p"></p>
+              <p class="gal-card__credit" data-i18n="gal.credit"></p>
+            </div>
+          </li>
+          <li class="gal-card">
+            <button type="button" class="gal-card__btn" data-gal="2" aria-haspopup="dialog">
+              <img src="assets/images/ai-gallery-prices.webp" width="1376" height="768" loading="lazy" decoding="async" alt="" data-i18n-attr="alt:gal.3.alt">
+              <span class="gal-card__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+              <span class="sr-only" data-i18n="gal.zoom"></span>
+            </button>
+            <div class="gal-card__body">
+              <h3 data-i18n="gal.3.h"></h3>
+              <p data-i18n="gal.3.p"></p>
+              <p class="gal-card__credit" data-i18n="gal.credit"></p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Следующий шаг -->
+    <nav class="next-step" data-i18n-attr="aria-label:next.label">
+      <div class="wrap">
+        <a class="next-step__link" href="dynamics.html"><span class="next-step__label" data-i18n="next.label"></span><span class="next-step__go" data-i18n="next.home"></span></a>
+      </div>
+    </nav>
+  </main>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lbTitle">
+    <div class="lightbox__inner">
+      <figure class="lightbox__fig">
+        <button type="button" class="lightbox__close" data-i18n-attr="aria-label:gal.close; title:gal.close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <img id="lbImg" alt="" width="1376" height="768">
+        <figcaption><b id="lbTitle"></b> <span id="lbDesc"></span> <span class="lightbox__credit" data-i18n="gal.credit"></span></figcaption>
+      </figure>
+    </div>
+  </dialog>
+
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

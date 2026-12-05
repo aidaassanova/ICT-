@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>О проекте — QazaqInflation</title>
+  <meta name="description" content="Цель, задачи, источники, методика, технологии, AI-инструменты и команда проекта QazaqInflation.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="about" data-title-key="meta.title.about">
+  <div id="site-header"></div>
+
+  <main id="main" tabindex="-1">
+    <section class="band" aria-labelledby="pageTitle">
+      <div class="wrap" style="max-width:920px;margin-inline:auto">
+        <div class="section-head">
+          <h1 id="pageTitle" data-i18n="about.title">О проекте</h1>
+          <p data-i18n="about.lead"></p>
+        </div>
+
+        <!-- Паспорт проекта: главное — сразу -->
+        <article class="card" aria-labelledby="passTitle">
+          <h2 id="passTitle" class="sr-only" data-i18n="about.passport"></h2>
+          <dl class="passport">
+            <div><dt data-i18n="about.goal.h"></dt><dd><p data-i18n="about.goal.p"></p></dd></div>
+            <div><dt data-i18n="about.topic.h"></dt><dd><p data-i18n="about.topic.p"></p></dd></div>
+            <div><dt data-i18n="about.authors.h"></dt><dd>
+              <p>Асанова Аида Абликимовна — <span lang="en">Digital Engineering</span></p>
+              <p>Бекберген Аружан Жарқынқызы — <span lang="en">Digital Management and Design</span></p>
+            </dd></div>
+            <div><dt data-i18n="about.group.h"></dt><dd><p data-i18n="about.group.p"></p></dd></div>
+            <div><dt data-i18n="about.sup.h"></dt><dd><p data-i18n="about.sup.p"></p></dd></div>
+          </dl>
+        </article>
+
+        <h2 style="font-size:clamp(20px,2.4vw,24px);margin-top:32px" data-i18n="about.tasks.h"></h2>
+        <ul class="list-check">
+          <li data-i18n="about.task1"></li><li data-i18n="about.task2"></li><li data-i18n="about.task3"></li><li data-i18n="about.task4"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Подробности — по запросу -->
+    <section class="band band--tint" data-i18n-attr="aria-label:about.detailsLabel">
+      <div class="wrap" style="max-width:920px;margin-inline:auto">
+
+        <details class="more">
+          <summary><span><span data-i18n="about.method.h"></span><span class="more__hint" data-i18n="about.method.hint"></span></span></summary>
+          <div class="more__body">
+            <p data-i18n="about.method.p1"></p>
+            <ul style="padding-left:1.1em">
+              <li data-i18n="about.method.li1"></li><li data-i18n="about.method.li2"></li><li data-i18n="about.method.li3"></li><li data-i18n="about.method.li4"></li>
+            </ul>
+            <p class="formula">100 000 × 1,092 = 109 200 ₸ · 109 200 − 100 000 = 9 200 ₸</p>
+            <p data-i18n="about.method.p2"></p>
+          </div>
+        </details>
+
+        <details class="more">
+          <summary><span><span data-i18n="about.src.h"></span><span class="more__hint" data-i18n="about.src.hint"></span></span></summary>
+          <div class="more__body">
+            <ul style="padding-left:1.1em;margin:0">
+              <li><a href="https://stat.gov.kz/ru/industries/economy/prices/publications/358651/" target="_blank" rel="noopener">stat.gov.kz</a> — <span data-i18n="about.src.bns"></span></li>
+              <li><a href="https://nationalbank.kz/ru" target="_blank" rel="noopener">nationalbank.kz</a> — <span data-i18n="about.src.nbk"></span></li>
+              <li><a href="https://data.egov.kz/" target="_blank" rel="noopener">data.egov.kz</a> — <span data-i18n="about.src.egov"></span></li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="more">
+          <summary><span><span data-i18n="about.tech.h"></span><span class="more__hint" data-i18n="about.tech.hint"></span></span></summary>
+          <div class="more__body"><p style="margin:0" data-i18n="about.tech.p"></p></div>
+        </details>
+
+        <details class="more">
+          <summary><span><span data-i18n="about.aiUse.h"></span><span class="more__hint" data-i18n="about.aiUse.hint"></span></span></summary>
+          <div class="more__body">
+            <p data-i18n="about.aiUse.p"></p>
+            <div class="scroll">
+              <table>
+                <thead><tr><th scope="col" data-i18n="about.aiTools.col1"></th><th scope="col" style="text-align:left" data-i18n="about.aiTools.col2"></th><th scope="col" style="text-align:left" data-i18n="about.aiTools.col3"></th></tr></thead>
+                <tbody>
+                  <tr><th scope="row" data-i18n="about.ai.ill"></th><td style="text-align:left">Adobe Firefly</td><td style="text-align:left;white-space:normal" data-i18n="about.ai.illHow"></td></tr>
+                  <tr><th scope="row" data-i18n="about.ai.music"></th><td style="text-align:left">Stable Audio</td><td style="text-align:left;white-space:normal" data-i18n="about.ai.musicHow"></td></tr>
+                  <tr><th scope="row" data-i18n="about.ai.agent"></th><td style="text-align:left;white-space:normal" data-i18n="about.ai.agentTool"></td><td style="text-align:left;white-space:normal" data-i18n="about.ai.agentHow"></td></tr>
+                  <tr><th scope="row" data-i18n="about.ai.dev"></th><td style="text-align:left" data-i18n="about.ai.devTool"></td><td style="text-align:left;white-space:normal" data-i18n="about.ai.devHow"></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details class="more">
+          <summary><span><span data-i18n="about.team.h"></span><span class="more__hint" data-i18n="about.team.hint"></span></span></summary>
+          <div class="more__body">
+            <div class="grid grid-2">
+              <article class="card person">
+                <span class="avatar" aria-hidden="true">АА</span>
+                <div><h3 style="margin-bottom:4px">Асанова Аида Абликимовна</h3>
+                  <p class="muted" style="margin-bottom:8px" data-i18n="about.aida.role"></p>
+                  <p style="margin:0" data-i18n="about.aida.work"></p></div>
+              </article>
+              <article class="card person">
+                <span class="avatar" aria-hidden="true">БА</span>
+                <div><h3 style="margin-bottom:4px">Бекберген Аружан Жарқынқызы</h3>
+                  <p class="muted" style="margin-bottom:8px" data-i18n="about.aruzhan.role"></p>
+                  <p style="margin:0" data-i18n="about.aruzhan.work"></p></div>
+              </article>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

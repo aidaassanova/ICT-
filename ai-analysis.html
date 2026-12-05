@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI-анализ — QazaqInflation</title>
+  <meta name="description" content="AI-аналитик, чат-помощник и калькулятор потребительской корзины на проверенных данных БНС.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="ai" data-title-key="meta.title.ai">
+  <div id="site-header"></div>
+
+  <main id="main" tabindex="-1">
+    <section class="band" aria-labelledby="pageTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <h1 id="pageTitle" data-i18n="ai.title">AI-анализ</h1>
+          <p data-i18n="ai.lead"></p>
+        </div>
+        <!-- Единый AI-блок: AI-аналитик и чат-помощник во вкладках -->
+        <section class="card ai-box" aria-labelledby="aiBoxTitle">
+          <h2 id="aiBoxTitle" class="sr-only" data-i18n="ai.tabs"></h2>
+          <div class="tabs" role="tablist" data-i18n-attr="aria-label:ai.tabs">
+            <button type="button" role="tab" id="tabAgent" aria-controls="agent" aria-selected="true" tabindex="0" data-i18n="ai.tab.agent"></button>
+            <button type="button" role="tab" id="tabChat" aria-controls="chat" aria-selected="false" tabindex="-1" data-i18n="ai.tab.chat"></button>
+          </div>
+
+          <!-- Вкладка 1: AI-аналитик -->
+          <div role="tabpanel" id="agent" aria-labelledby="tabAgent">
+            <p class="muted" data-i18n="ai.agent.p"></p>
+            <div>
+              <p style="margin:0 0 8px;font-weight:600;font-size:14px" data-i18n="ag.presets"></p>
+              <div class="chips" id="agPresets"></div>
+              <div class="chips chips--extra" id="agPresetsExtra" hidden></div>
+              <button type="button" class="btn-link" id="agMore" aria-expanded="false" aria-controls="agPresetsExtra" style="margin-top:6px"></button>
+            </div>
+            <div class="log" id="agLog" role="log" aria-live="polite" data-i18n-attr="aria-label:ai.agent.h"></div>
+            <form class="ask" id="agForm" novalidate>
+              <label for="agInput" class="sr-only" data-i18n="ag.label"></label>
+              <input id="agInput" type="text" autocomplete="off" maxlength="200" data-i18n-attr="placeholder:ag.ph; aria-label:ag.label">
+              <button type="submit" class="btn btn--primary" data-i18n="ag.ask"></button>
+            </form>
+            <p class="form-err" id="agErr" role="alert" hidden></p>
+            <div class="ai-tools"><button type="button" class="btn-link" id="agClear" data-i18n="ag.clear"></button></div>
+          </div>
+
+          <!-- Вкладка 2: чат-помощник по терминам -->
+          <div role="tabpanel" id="chat" aria-labelledby="tabChat" hidden>
+            <p class="muted" data-i18n="ai.chat.p"></p>
+            <div>
+              <p style="margin:0 0 8px;font-weight:600;font-size:14px" data-i18n="ch.terms"></p>
+              <div class="chips" id="chTerms"></div>
+              <div class="chips chips--extra" id="chTermsExtra" hidden></div>
+              <button type="button" class="btn-link" id="chMore" aria-expanded="false" aria-controls="chTermsExtra" style="margin-top:6px"></button>
+            </div>
+            <div class="log" id="chLog" role="log" aria-live="polite" data-i18n-attr="aria-label:ai.chat.h"></div>
+            <form class="ask" id="chForm" novalidate>
+              <input id="chInput" type="text" autocomplete="off" maxlength="200" data-i18n-attr="placeholder:ch.ph; aria-label:ch.label">
+              <button type="submit" class="btn btn--primary" data-i18n="ch.send"></button>
+            </form>
+            <p class="form-err" id="chErr" role="alert" hidden></p>
+            <div class="ai-tools"><button type="button" class="btn-link" id="chClear" data-i18n="ch.clear"></button></div>
+          </div>
+        </section>
+
+        <details class="more more--plain" style="max-width:880px;margin-top:14px">
+          <summary data-i18n="ai.how"></summary>
+          <div class="more__body">
+            <p class="demo-note" style="margin:0" data-i18n="ag.demo"></p>
+            <p class="muted" style="margin:0" data-i18n="ai.how.p2"></p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Калькулятор -->
+    <section class="band band--tint" id="calc" aria-labelledby="calcTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="calcTitle" data-i18n="ai.calc.h"></h2>
+          <p data-i18n="ai.calc.p"></p>
+        </div>
+        <div class="seg" role="group" data-i18n-attr="aria-label:calc.mode" style="margin-bottom:16px">
+          <button type="button" data-calc-mode="simple" aria-pressed="true" data-i18n="calc.simple"></button>
+          <button type="button" data-calc-mode="cats" aria-pressed="false" data-i18n="calc.byCat"></button>
+        </div>
+
+        <!-- Режим 1: простой -->
+        <div class="card calc" id="calcSimple">
+          <form id="cForm" novalidate>
+            <label class="field"><span data-i18n="calc.amount"></span>
+              <input id="cAmount" type="text" inputmode="decimal" autocomplete="off" value="100 000" aria-describedby="cErr" data-i18n-attr="placeholder:calc.amountPh">
+            </label>
+            <label class="field"><span data-i18n="calc.rate"></span>
+              <select id="cRateSel">
+                <option value="all" data-i18n="calc.rate.all"></option>
+                <option value="food" data-i18n="calc.rate.food"></option>
+                <option value="nonfood" data-i18n="calc.rate.nonfood"></option>
+                <option value="services" data-i18n="calc.rate.services"></option>
+                <option value="custom" data-i18n="calc.rate.custom"></option>
+              </select>
+            </label>
+            <label class="field" id="cRateCustomWrap" hidden><span data-i18n="calc.customRate"></span>
+              <input id="cRateCustom" type="text" inputmode="decimal" autocomplete="off" aria-describedby="cErr">
+            </label>
+            <p class="form-err" id="cErr" role="alert" hidden></p>
+            <div class="btns">
+              <button type="submit" class="btn btn--primary" data-i18n="calc.calc"></button>
+              <button type="button" class="btn btn--ghost" id="cReset" data-i18n="calc.reset"></button>
+            </div>
+          </form>
+          <div>
+            <div class="calc-out" id="cOut" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Режим 2: по категориям -->
+        <div class="card" id="calcCats" hidden>
+          <form id="kForm" novalidate style="display:grid;gap:14px">
+            <div class="calc-cats" style="align-items:end">
+              <label class="field"><span data-i18n="calc.total"></span>
+                <input id="kTotal" type="text" inputmode="decimal" autocomplete="off" value="100 000" aria-describedby="kErr">
+              </label>
+              <div><button type="button" class="btn btn--primary" id="kAuto" style="width:100%" data-i18n="calc.auto"></button></div>
+            </div>
+            <p class="demo-note" data-i18n="calc.autoHint"></p>
+            <div class="calc-cats">
+              <label class="field"><span data-i18n="cat.food"></span><input id="k_food" type="text" inputmode="decimal" autocomplete="off" aria-describedby="kErr"></label>
+              <label class="field"><span data-i18n="cat.nonfood"></span><input id="k_nonfood" type="text" inputmode="decimal" autocomplete="off" aria-describedby="kErr"></label>
+              <label class="field"><span data-i18n="cat.services"></span><input id="k_services" type="text" inputmode="decimal" autocomplete="off" aria-describedby="kErr"></label>
+            </div>
+            <p class="form-err" id="kErr" role="alert" hidden></p>
+            <div class="btns">
+              <button type="submit" class="btn btn--primary" data-i18n="calc.calc"></button>
+              <button type="button" class="btn btn--ghost" id="kReset" data-i18n="calc.reset"></button>
+            </div>
+          </form>
+          <div id="kOut" aria-live="polite" style="margin-top:16px"></div>
+        </div>
+
+        <p class="disclaimer" style="margin-top:16px" data-i18n="calc.disclaimer"></p>
+        <p class="meta" style="margin-top:12px;border-top:0">
+          <span><b data-i18n="chart.period"></b>: 11.2026</span>
+          <span><b data-i18n="chart.unit"></b>: <span data-i18n="unit.yoy"></span>; ₸</span>
+          <span><b data-i18n="chart.source"></b>: <a href="https://stat.gov.kz/ru/industries/economy/prices/publications/358651/" target="_blank" rel="noopener" data-i18n="src.bns"></a></span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Следующий шаг -->
+    <nav class="next-step" data-i18n-attr="aria-label:next.label">
+      <div class="wrap">
+        <a class="next-step__link" href="about.html"><span class="next-step__label" data-i18n="next.label"></span><span class="next-step__go" data-i18n="next.ai"></span></a>
+      </div>
+    </nav>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/agent.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
