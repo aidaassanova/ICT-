@@ -302,13 +302,14 @@
         legend: [{ name: t("lg.max"), color: "var(--c-high)" }, { name: t("lg.mid"), color: "var(--c-mid)" }, { name: t("lg.min"), color: "var(--c-low)" }]
       };
     }
-    /* Месячная: значение инфляции сравнивается с предыдущим столбцом; для первого сравнить не с чем */
+    /* Месячная: первый столбец красный; дальше выше предыдущего — красный, ниже — зелёный, без изменений — цвет предыдущего */
     function paintChange(list, val) {
       var diff = list.map(function (r, i) { return i ? round1(val(r) - val(list[i - 1])) : null; });
+      var color = "var(--c-up)";
       return {
-        colors: diff.map(function (d) { return d > 0 ? "var(--c-up)" : d < 0 ? "var(--c-down)" : "var(--c-same)"; }),
+        colors: diff.map(function (d) { if (d) color = d > 0 ? "var(--c-up)" : "var(--c-down)"; return color; }),
         notes: diff.map(function (d, i) { return d === null ? "" : d === 0 ? "= " + num(0) + " " + t("unit.pp") : diffText(val(list[i]), val(list[i - 1])); }),
-        legend: [{ name: "▲ " + t("lg.rise"), color: "var(--c-up)" }, { name: "▼ " + t("lg.fall"), color: "var(--c-down)" }, { name: "= " + t("lg.same"), color: "var(--c-same)" }]
+        legend: [{ name: "▲ " + t("lg.rise"), color: "var(--c-up)" }, { name: "▼ " + t("lg.fall"), color: "var(--c-down)" }]
       };
     }
 
@@ -326,7 +327,7 @@
       setInsight("dynInsight", t("ins.monthly", {
         y: m.last.year, w: verb(m.last.total), v: num(Math.abs(m.last.total)), ya: m.hi.year, a: num(m.hi.total), b: num(m.lo.total),
         yb: D.monthlyNov.filter(function (r) { return r.total === m.lo.total; }).map(function (r) { return r.year; }).join(", ")
-      }));
+      }) + " " + t("ins.monthly.rule"));
       meta.innerHTML = metaHTML(t("dyn.period.monthly"), "unit.mom");
     } else {
       var mc = D.monthlyNov;
