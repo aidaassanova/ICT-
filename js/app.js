@@ -268,15 +268,15 @@
     var yearHead = '<th scope="col">' + esc(t("dyn.col.year")) + "</th>";
     var head, rows;
 
-    /* Один показатель (вся инфляция): годовая — столбцы, месячная — линия; цвет один и тот же */
-    function single(list, key, yLabel, tipKey, legendKey, draw, tickDigits) {
+    /* Один показатель (вся инфляция). paint(list, val, hi, lo) назначает по данным цвета, подписи и легенду */
+    function single(list, key, yLabel, tipKey, paint, tickDigits) {
       var val = function (r) { return r[key]; };
-      var hi = maxBy(list, val), lo = minBy(list, val);
-      draw(fig, {
+      var hi = maxBy(list, val), lo = minBy(list, val), look = paint(list, val, val(hi), val(lo));
+      C.bars(fig, {
         title: title, xLabel: t("ax.year"), yLabel: yLabel,
         categories: list.map(function (r) { return String(r.year); }),
-        series: [{ name: t("cat.total"), color: "var(--c-total)", values: list.map(val) }],
-        notes: list.map(function (r) { return r === hi ? t("tag.high") : r === lo ? t("tag.low") : ""; }),
+        series: [{ name: t("cat.total"), colors: look.colors, values: list.map(val) }],
+        notes: look.notes,
         format: pct, formatTick: function (v) { return num(v, tickDigits) + "%"; },
         tip: function (s, i) {
           var r = list[i], p = list[i - 1];
@@ -285,7 +285,7 @@
           return { title: s.name, rows: out };
         }
       });
-      setLegend("dynLegend", [{ name: t(legendKey), color: "var(--c-total)" }]);
+      setLegend("dynLegend", look.legend);
       head = yearHead + '<th scope="col">' + esc(t("dyn.col.value")) + '</th><th scope="col">' + esc(t("dyn.col.change")) + "</th>";
       rows = list.map(function (r, i) {
         return '<tr><th scope="row">' + r.year + "</th><td>" + esc(num(val(r))) + "</td><td>" + (i ? changeBadge(val(r) - val(list[i - 1])) : "—") + "</td></tr>";
@@ -293,9 +293,27 @@
       return { hi: hi, lo: lo, last: list[list.length - 1], prev: list[list.length - 2] };
     }
     function verb(v) { return t(v < 0 ? "w.fell" : "w.rose"); }
+    /* Годовая: максимум — красный, минимум — зелёный, всё между ними — оранжевый */
+    function paintLevel(list, val, hi, lo) {
+      function is(r, x) { return hi !== lo && val(r) === x; }
+      return {
+        colors: list.map(function (r) { return is(r, hi) ? "var(--c-high)" : is(r, lo) ? "var(--c-low)" : "var(--c-mid)"; }),
+        notes: list.map(function (r) { return is(r, hi) ? t("tag.high") : is(r, lo) ? t("tag.low") : ""; }),
+        legend: [{ name: t("lg.max"), color: "var(--c-high)" }, { name: t("lg.mid"), color: "var(--c-mid)" }, { name: t("lg.min"), color: "var(--c-low)" }]
+      };
+    }
+    /* Месячная: значение инфляции сравнивается с предыдущим столбцом; для первого сравнить не с чем */
+    function paintChange(list, val) {
+      var diff = list.map(function (r, i) { return i ? round1(val(r) - val(list[i - 1])) : null; });
+      return {
+        colors: diff.map(function (d) { return d > 0 ? "var(--c-up)" : d < 0 ? "var(--c-down)" : "var(--c-same)"; }),
+        notes: diff.map(function (d, i) { return d === null ? "" : d === 0 ? "= " + num(0) + " " + t("unit.pp") : diffText(val(list[i]), val(list[i - 1])); }),
+        legend: [{ name: "▲ " + t("lg.rise"), color: "var(--c-up)" }, { name: "▼ " + t("lg.fall"), color: "var(--c-down)" }, { name: "= " + t("lg.same"), color: "var(--c-same)" }]
+      };
+    }
 
     if (dynMode === "annual") {
-      var a = single(D.annualNov, "value", t("ax.yoy"), "tip.yoy", "lg.annual", C.bars, 0);
+      var a = single(D.annualNov, "value", t("ax.yoy"), "tip.yoy", paintLevel, 0);
       var v = a.last.value, pv = a.prev.value;
       setInsight("dynInsight", [
         t("ins.annual.base", { p: a.last.year - 1, y: a.last.year, w: verb(v), v: num(Math.abs(v)), m: num(Math.round(1000 * (1 + v / 100)), 0) }),
@@ -304,7 +322,7 @@
       ].filter(Boolean).join(" "));
       meta.innerHTML = metaHTML(t("dyn.period.annual"), "unit.yoy");
     } else if (dynMode === "monthly") {
-      var m = single(D.monthlyNov, "total", t("ax.mom"), "tip.mom", "lg.monthly", C.line, 1);
+      var m = single(D.monthlyNov, "total", t("ax.mom"), "tip.mom", paintChange, 1);
       setInsight("dynInsight", t("ins.monthly", {
         y: m.last.year, w: verb(m.last.total), v: num(Math.abs(m.last.total)), ya: m.hi.year, a: num(m.hi.total), b: num(m.lo.total),
         yb: D.monthlyNov.filter(function (r) { return r.total === m.lo.total; }).map(function (r) { return r.year; }).join(", ")
@@ -459,14 +477,16 @@
 
     document.getElementById("regChartTitle").textContent = t("reg.chart", { y: reg.year });
     document.getElementById("regRef").textContent = t("reg.refLine", { v: num(kzv) });
+    /* Норма на сайте — среднее по Казахстану за выбранный год: то же правило, что в фильтре и таблице */
     setLegend("regLegend", [
-      { name: t("lg.max"), color: "var(--c-high)" }, { name: t("lg.min"), color: "var(--c-low)" },
-      { name: t("lg.kz"), color: "var(--c-avg)" }, { name: t("lg.other"), color: "var(--c-region)" }
+      { name: t("lg.above", { v: num(kzv) }), color: "var(--c-high)" },
+      { name: t("lg.equal", { v: num(kzv) }), color: "var(--c-edge)" },
+      { name: t("lg.below", { v: num(kzv) }), color: "var(--c-low)" }
     ]);
     var pos = function (v) { return v / scaleMax * 100; };
     document.getElementById("regBars").innerHTML = C.hbarAxis(t("ax.region"), hTicks(scaleMax, 5, pos), t("ax.unit")) + shown.map(function (r) {
       var country = r.type === "country", hi = !country && r[y] === maxR[y], lo = !country && r[y] === minR[y];
-      var cls = "hbar" + (country ? " is-country" : "") + (hi ? " is-max" : "") + (lo ? " is-min" : "");
+      var cls = "hbar" + (country ? " is-country" : "") + (r[y] > kzv ? " is-above" : r[y] < kzv ? " is-below" : " is-equal");
       var tag = hi ? t("tag.high") : lo ? t("tag.low") : "";
       var tip = [[t("tip.period"), t("tip.nov", { y: reg.year })], [t("tip.yoy"), pct(r[y])]];
       var prev = r["y" + (reg.year - 1)];

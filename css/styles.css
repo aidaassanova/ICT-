@@ -21,14 +21,14 @@
   /* Палитра данных: один показатель — один цвет во всех графиках */
   --red: #E53935;
   --red-strong: #D32F2F;
-  --c-total: var(--red);        /* инфляция в целом */
   --c-food: #16A34A;            /* продукты питания */
   --c-nonfood: #2563EB;         /* непродовольственные товары */
   --c-services: #F59E0B;        /* платные услуги */
-  --c-region: #0891B2;          /* регионы */
-  --c-avg: #7C3AED;             /* среднее по Казахстану */
   --c-high: var(--red);         /* самое высокое значение */
   --c-low: #16A34A;             /* самое низкое значение */
+  --c-mid: #F59E0B;             /* между самым высоким и самым низким */
+  --c-same: #64748B;            /* без изменений или не с чем сравнить */
+  --c-edge: var(--accent);      /* регион: ровно на уровне среднего по РК */
   --c-up: var(--red);           /* цена выросла */
   --c-down: #16A34A;            /* цена снизилась */
   --chart-ref: #13294B;
@@ -55,9 +55,8 @@
   --text-muted: #9AA7BC;
   --border: #2E3B5E;
   --chart-1: #2DD4BF;
-  /* красный, зелёный, оранжевый и бирюзовый — те же; синий и фиолетовый светлее, чтобы читались на тёмном */
+  /* красный, зелёный, оранжевый и бирюзовый — те же; синий светлее, чтобы читался на тёмном */
   --c-nonfood: #3B82F6;
-  --c-avg: #8B5CF6;
   --chart-ref: #D7DEE8;
   --accent: #F5A524;
   --accent-strong: #FFC15E;
@@ -353,6 +352,8 @@ p { margin: 0 0 1em; }
 .fig .ax-cat { font: 700 15px "Inter", sans-serif; fill: var(--text); }
 .fig .v-label { font: 700 15px "Montserrat", sans-serif; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
 .fig .v-note { font: 600 13px "Inter", sans-serif; fill: var(--text-muted); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.fig--tight .ax-cat { font-size: 12px; }
+.fig--tight .v-label { font-size: 13px; }
 .fig .gridline { stroke: var(--grid); stroke-width: 1; }
 .fig .axis { stroke: var(--text-muted); stroke-width: 1.5; }
 .fig .line { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
@@ -385,15 +386,16 @@ p { margin: 0 0 1em; }
 .hbar { display: grid; grid-template-columns: minmax(110px, 30%) minmax(0, 1fr) 5.4em; align-items: center; gap: 10px; font-size: 15px; }
 .hbar__name { overflow-wrap: anywhere; line-height: 1.25; }
 .hbar__track { position: relative; height: 22px; background: var(--surface-2); border-radius: 6px; }
-.hbar__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c-region); transition: width .5s ease; }
+.hbar__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--chart-1); transition: width .5s ease; }
 .hbar__fill.is-pos { background: var(--c-up); }
 .hbar__fill.is-neg { background: var(--c-down); }
 .hbar__ref { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--chart-ref); opacity: .7; }
 .hbar__val { font: 700 14px "Montserrat", sans-serif; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hbar.is-country .hbar__name { font-weight: 700; }
-.hbar.is-country .hbar__fill { background: var(--c-avg); }
-.hbar.is-max .hbar__fill { background: var(--c-high); }
-.hbar.is-min .hbar__fill { background: var(--c-low); }
+/* Регионы: сравнение со средним по Казахстану */
+.hbar.is-above .hbar__fill { background: var(--c-high); }
+.hbar.is-equal .hbar__fill { background: var(--c-edge); }
+.hbar.is-below .hbar__fill { background: var(--c-low); }
 .hbar[data-tip], .kpi[data-tip] { cursor: pointer; }
 .hbar[data-tip]:hover .hbar__track { box-shadow: 0 0 0 2px var(--border); }
 /* Шкала над полосами */

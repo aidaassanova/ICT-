@@ -155,6 +155,9 @@
     return cfg.series.reduce(function (acc, s) { return acc.concat(s.values); }, []);
   }
 
+  /* У столбца может быть свой цвет (series.colors), иначе — общий цвет ряда */
+  function colorOf(s, i) { return (s.colors && s.colors[i]) || s.color; }
+
   /* ---------- Вертикальные столбцы ---------- */
   function drawBars(el) {
     var cfg = el.__qiChart;
@@ -167,6 +170,7 @@
     var sc = scaleY(allValues(cfg), H, m.t, m.b);
     var cats = cfg.categories, nS = cfg.series.length;
     var band = (W - m.l - m.r) / cats.length;
+    el.classList.toggle("fig--tight", band < 48); /* узкий экран: подписи мельче, чтобы годы не сливались */
     var groupW = nS > 1 ? Math.min(band * 0.8, 52 * nS) : Math.min(band * 0.56, 96);
     var bw = groupW / nS;
     var out = svgOpen(cfg, W, H) + frame(cfg, W, H, m, sc);
@@ -182,7 +186,7 @@
         var y0 = sc.y(0), y1 = sc.y(v), top = Math.min(y0, y1), h = Math.max(2, Math.abs(y0 - y1));
         var gap = nS > 1 ? 2 : 0, note = cfg.notes && cfg.notes[i];
         if (note && note.length * 7.8 > band) note = note.charAt(0); // узкий экран: остаётся стрелка ▲ или ▼, вывод словами — под графиком
-        var inner = '<path class="bar" d="' + barPath(slot + gap, top, bw - 2 * gap, h, v < 0 ? "down" : "up") + '" fill="' + s.color + '"/>' +
+        var inner = '<path class="bar" d="' + barPath(slot + gap, top, bw - 2 * gap, h, v < 0 ? "down" : "up") + '" fill="' + colorOf(s, i) + '"/>' +
           '<text class="v-label" x="' + cx + '" y="' + (v < 0 ? top + h + 17 : top - 8) + '" text-anchor="middle">' + esc(cfg.format(v)) + "</text>" +
           (note ? '<text class="v-note" x="' + cx + '" y="' + (v < 0 ? top + h + 34 : top - 27) + '" text-anchor="middle">' + esc(note) + "</text>" : "");
         out += mark(cfg, s, i, hit, inner);
@@ -213,7 +217,7 @@
         if (!isNum(v)) { out += '<text x="' + (x0 + 6) + '" y="' + (y + 16) + '">—</text>'; return; }
         var w = Math.max(2, Math.abs(v) * k);
         out += mark(cfg, s, i, { x: 0, y: y, w: W, h: rowH },
-          '<path class="bar" d="' + barPath(v < 0 ? x0 - w : x0, y + 2, w, rowH - 4, v < 0 ? "left" : "right") + '" fill="' + s.color + '"/>' +
+          '<path class="bar" d="' + barPath(v < 0 ? x0 - w : x0, y + 2, w, rowH - 4, v < 0 ? "left" : "right") + '" fill="' + colorOf(s, i) + '"/>' +
           '<text class="v-label" x="' + (v < 0 ? x0 - w - 6 : x0 + w + 6) + '" y="' + (y + 18) + '" text-anchor="' + (v < 0 ? "end" : "start") + '">' + esc(cfg.format(v)) + "</text>");
       });
       out += '<line class="axis" x1="' + x0 + '" x2="' + x0 + '" y1="' + (gy + headH) + '" y2="' + (gy + headH + rowH * cfg.series.length) + '"/>';
