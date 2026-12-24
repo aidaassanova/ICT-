@@ -9,8 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=5">
-  <script src="js/theme.js?v=5"></script>
+  <link rel="stylesheet" href="css/styles.css?v=6">
+  <link rel="stylesheet" href="css/newyear.css?v=6">
+  <script src="js/theme.js?v=6"></script>
+  <script src="js/newyear.js?v=6"></script>
 </head>
 <body data-page="regions" data-title-key="meta.title.regions">
   <div id="site-header"></div>
@@ -146,6 +148,53 @@
       </div>
     </section>
 
+    <!-- Новогодняя корзина: средние цены БНС в тенге, 2022–2026 -->
+    <section class="band band--tint" id="newyear" aria-labelledby="nbTitle">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:16px">
+          <h2 id="nbTitle" style="font-size:clamp(22px,2.6vw,28px)" data-i18n="nb.title"></h2>
+          <p data-i18n="nb.lead"></p>
+        </div>
+        <div class="ny-only ny-tree" id="nbTree"></div>
+        <div class="card">
+          <div class="filters">
+            <label class="field"><span data-i18n="nb.from"></span><select id="nbFrom"></select></label>
+            <label class="field"><span data-i18n="nb.to"></span><select id="nbTo"></select></label>
+            <label class="field"><span data-i18n="nb.cat"></span><select id="nbCat">
+              <option value="all" data-i18n="nb.cat.all"></option>
+              <option value="mine" data-i18n="nb.cat.mine"></option>
+              <option value="meat" data-i18n="nb.cat.meat"></option>
+              <option value="dairy" data-i18n="nb.cat.dairy"></option>
+              <option value="veg" data-i18n="nb.cat.veg"></option>
+              <option value="fruit" data-i18n="nb.cat.fruit"></option>
+              <option value="grocery" data-i18n="nb.cat.grocery"></option>
+            </select></label>
+            <label class="field"><span data-i18n="nb.search"></span><input id="nbSearch" type="search" autocomplete="off" data-i18n-attr="placeholder:nb.searchPh"></label>
+          </div>
+          <div class="nb-grid">
+            <div>
+              <div class="table-tools"><span id="nbCount" role="status"></span><button type="button" class="btn-link" id="nbReset" data-i18n="nb.reset"></button></div>
+              <div class="scroll nb-scroll" tabindex="0" role="region" data-i18n-attr="aria-label:nb.caption"><table id="nbTable"></table></div>
+              <p class="demo-note" style="margin-top:8px" data-i18n="nb.mandarin"></p>
+            </div>
+            <div class="nb-side">
+              <div class="calc-out" id="nbOut" aria-live="polite"></div>
+              <p class="insight" id="nbConcl"></p>
+              <p class="demo-note" id="nbSkipped" hidden></p>
+              <h3 style="font-size:17px;margin:6px 0 0" data-i18n="nb.years"></h3>
+              <ul class="hbars" id="nbYears"></ul>
+              <p class="demo-note" id="nbYearsNote" hidden></p>
+            </div>
+          </div>
+          <p class="disclaimer" style="margin-top:16px" data-i18n="nb.note"></p>
+          <p class="meta" style="margin-top:12px">
+            <span><b data-i18n="chart.unit"></b>: <span data-i18n="nb.unitMeta"></span></span>
+            <span><b data-i18n="chart.source"></b>: <span data-i18n="nb.src"></span> <span id="nbSrc"></span></span>
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- Следующий шаг -->
     <nav class="next-step" data-i18n-attr="aria-label:next.label">
       <div class="wrap">
@@ -155,10 +204,12 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/data.js?v=5"></script>
-  <script src="js/i18n.js?v=5"></script>
-  <script src="js/charts.js?v=5"></script>
-  <script src="js/media.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/i18n.js?v=6"></script>
+  <script src="js/charts.js?v=6"></script>
+  <script src="js/prices.js?v=6"></script>
+  <script src="js/chat.js?v=6"></script>
+  <script src="js/media.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

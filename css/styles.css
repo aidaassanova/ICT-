@@ -103,6 +103,7 @@ p { margin: 0 0 1em; }
 @media (min-width: 1300px) { .wrap { padding-inline: 24px; } }
 .band { padding-block: clamp(36px, 5vw, 72px); }
 .band--tint { background: var(--surface-2); }
+section[id] { scroll-margin-top: 54px; }
 .section-head { max-width: 760px; margin-bottom: 24px; }
 .section-head p { color: var(--text-muted); font-size: 17px; }
 .muted { color: var(--text-muted); }
@@ -631,3 +632,47 @@ html.lb-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Новогодняя корзина: таблица цен и итог ---------- */
+.nb-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 1180px) { .nb-grid { grid-template-columns: 1fr; } }
+.nb-scroll { max-height: 560px; overflow: auto; }
+.nb-side { display: grid; gap: 14px; }
+.calc-res b .ar { font-size: .62em; }
+.calc-res b .ar--up { color: var(--up); }
+.calc-res b .ar--down { color: var(--down); }
+.nb-side .hbar { grid-template-columns: 3em minmax(0, 1fr) 5.4em; }
+.nb-side .hbar__track { grid-column: auto; grid-row: auto; }
+.nb-qty { width: 68px; min-height: 40px; padding: 6px 8px; font: 15px "Inter", sans-serif; color: var(--text); background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; text-align: right; }
+#nbTable th, #nbTable td { padding-left: 8px; padding-right: 8px; }
+#nbTable tbody th { white-space: normal; min-width: 116px; font-weight: 600; }
+
+/* ---------- Плавающий чат-помощник ---------- */
+.menu-open .chat-fab, .menu-open .chat-pop { visibility: hidden; }
+.chat-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 800; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 2px solid var(--accent); background: var(--header-bg); color: var(--header-text); box-shadow: 0 6px 20px rgba(0, 0, 0, .28);
+}
+.chat-fab svg { width: 24px; height: 24px; }
+.chat-fab:hover { background: var(--accent); color: var(--on-accent); }
+.chat-pop {
+  position: fixed; right: 18px; bottom: 84px; z-index: 801; width: min(380px, calc(100vw - 24px)); max-height: min(600px, calc(100vh - 170px)); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
+}
+.chat-pop__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.chat-pop__head h2 { font-size: 18px; margin: 0; }
+.chat-pop__close { width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+.chat-pop__close svg { width: 20px; height: 20px; }
+.chat-pop .log { height: 250px; flex-shrink: 0; }
+.chat-pop .ask { flex-direction: row; }
+.chat-pop .ask input { width: 100%; }
+.has-fab .ftr { padding-bottom: 84px; } /* кнопка не закрывает подвал */
+@media (max-width: 520px) { .chat-pop { left: 12px; right: 12px; width: auto; } .chat-pop .log { height: 210px; } }
+@media (max-height: 640px) { .chat-pop .log { height: 150px; } }
+/* Ход анализа AI-агента */
+.msg__rows { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.msg__rows li { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1px dashed var(--border); padding-bottom: 3px; }
+.msg__rows b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.msg__steps { margin-top: 8px; font-size: 13px; color: var(--text-muted); }
+.msg__steps summary { cursor: pointer; font-weight: 600; }
+.msg__steps ol { margin: 6px 0 0; padding-left: 1.3em; }

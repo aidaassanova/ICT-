@@ -46,6 +46,7 @@
           '<div class="tools">' +
             '<div class="langs" role="group" data-i18n-attr="aria-label:a11y.lang">' + langs + "</div>" +
             '<button type="button" class="icon-btn" id="themeBtn" data-theme-btn></button>' +
+            '<button type="button" class="icon-btn ny-btn" id="nyBtn" data-ny-btn></button>' +
             '<span class="audio-slot"><button type="button" class="icon-btn" id="audioBtn" aria-expanded="false" aria-controls="audioPanel" data-i18n-attr="aria-label:audio.open; title:audio.label">' + ICONS.music + "</button>" +
               '<div class="audio-panel" id="audioPanel" hidden></div></span>' +
             '<button type="button" class="icon-btn burger" id="burger" aria-expanded="false" aria-controls="drawer" data-i18n-attr="aria-label:a11y.menuOpen">' + ICONS.burger + "</button>" +
@@ -57,6 +58,7 @@
           '<div class="drawer__tools">' +
             '<div class="langs" role="group" data-i18n-attr="aria-label:a11y.lang">' + langs + "</div>" +
             '<button type="button" class="drawer-theme" data-theme-btn></button>' +
+            '<button type="button" class="drawer-theme ny-btn" data-ny-btn></button>' +
           "</div>" +
           '<div class="drawer__audio" id="drawerAudio"></div>' +
         "</div>" +
@@ -384,12 +386,11 @@
     }).join("");
     var top = maxBy(g, function (x) { return x.contrib; });
     setInsight("contribInsight", t("ins.contrib", { a: t(group(top.id).label), v: num(top.contrib, 3), t: num(D.kpi.annual) }));
-    /* Это учебная расчётная оценка: публикация БНС указана только как источник темпов роста, не весов */
     var meta = document.getElementById("contribMeta");
     if (meta) {
       meta.innerHTML = '<p class="meta"><span><b data-i18n="chart.period"></b>: 11.2026</span>' +
         '<span><b data-i18n="chart.unit"></b>: <span data-i18n="unit.pp"></span></span>' +
-        '<span><b data-i18n="dyn.calc"></b>: <span data-i18n="dyn.contribSrc"></span></span></p>';
+        '<span><b data-i18n="chart.source"></b>: <a href="' + D.sources.bns.url + '" target="_blank" rel="noopener" data-i18n="src.bns"></a></span></p>';
       I.apply(meta);
     }
   }
@@ -690,10 +691,16 @@
   initRegions();
   initTabs();
   /* Модули этапа 5 — каждый проверяет, есть ли его блок на текущей странице */
-  [window.QI_MEDIA, window.QI_GALLERY, window.QI_AGENT, window.QI_CHAT, window.QI_CALC].forEach(function (m) {
+  [window.QI_NEWYEAR, window.QI_PRICES, window.QI_MEDIA, window.QI_GALLERY, window.QI_AGENT, window.QI_CHAT, window.QI_CALC].forEach(function (m) {
     if (!m) return;
     try { m.init(); } catch (e) { if (window.console) console.error("QazaqInflation module error:", e); }
   });
+
+  /* Содержимое страниц создаётся скриптом, поэтому переход по якорю (regions.html#newyear) повторяется после отрисовки */
+  if (location.hash.length > 1) {
+    var target = document.getElementById(location.hash.slice(1));
+    if (target) requestAnimationFrame(function () { target.scrollIntoView({ behavior: "instant", block: "start" }); });
+  }
 
   document.addEventListener("langchange", function () {
     updateThemeBtn();

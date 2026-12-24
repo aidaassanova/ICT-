@@ -9,8 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=5">
-  <script src="js/theme.js?v=5"></script>
+  <link rel="stylesheet" href="css/styles.css?v=6">
+  <link rel="stylesheet" href="css/newyear.css?v=6">
+  <script src="js/theme.js?v=6"></script>
+  <script src="js/newyear.js?v=6"></script>
 </head>
 <body data-page="dynamics" data-title-key="meta.title.dynamics">
   <div id="site-header"></div>
@@ -80,6 +82,23 @@
       </div>
     </section>
 
+    <!-- Аналитический текст: причины, продукты, влияние на население -->
+    <section class="band" id="why" aria-labelledby="whyTitle">
+      <div class="wrap">
+        <div class="section-head" style="margin-bottom:16px">
+          <h2 id="whyTitle" style="font-size:clamp(22px,2.6vw,28px)" data-i18n="why.title"></h2>
+          <p data-i18n="why.lead"></p>
+        </div>
+        <div class="analysis" id="whyCards"></div>
+        <p class="insight" id="whyConcl" style="margin-top:16px"></p>
+        <p class="meta" style="margin-top:12px">
+          <span><b data-i18n="chart.source"></b>: <a href="https://stat.gov.kz/ru/industries/economy/prices/publications/358651/" target="_blank" rel="noopener" data-i18n="src.bns"></a></span>
+          <span><a href="https://stat.gov.kz/api/iblock/element/358657/file/ru/" target="_blank" rel="noopener" data-i18n="why.srcPrices"></a></span>
+          <span><a href="https://nationalbank.kz/ru/news/informacionnye-soobshcheniya/20934" target="_blank" rel="noopener" data-i18n="why.srcNbk"></a></span>
+        </p>
+      </div>
+    </section>
+
     <!-- Пояснения и методика — по запросу -->
     <section class="band" aria-label="details" data-i18n-attr="aria-label:dyn.detailsLabel">
       <div class="wrap" style="max-width:920px;margin-inline:auto">
@@ -114,10 +133,12 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/data.js?v=5"></script>
-  <script src="js/i18n.js?v=5"></script>
-  <script src="js/charts.js?v=5"></script>
-  <script src="js/media.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/i18n.js?v=6"></script>
+  <script src="js/charts.js?v=6"></script>
+  <script src="js/prices.js?v=6"></script>
+  <script src="js/chat.js?v=6"></script>
+  <script src="js/media.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

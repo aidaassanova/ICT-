@@ -1,5 +1,5 @@
 /* QazaqInflation — мультимедиа:
-   1) фоновая AI-музыка (Stable Audio, ~13 с, бесконечный цикл loop) — только по кнопке:
+   1) фоновая AI-музыка (Stable Audio: основной трек ~13 с и праздничный ~30 с, бесконечный цикл loop) — только по кнопке:
       воспроизведение, пауза, звук вкл/выкл, громкость, индикатор состояния.
       Громкость и «без звука» хранятся в localStorage; факт воспроизведения и позиция —
       в sessionStorage (только в пределах текущей вкладки), поэтому при новом открытии сайта
@@ -89,7 +89,9 @@
   });
 
   /* Локальный файл проекта: относительный путь работает и локально, и на GitHub Pages / Netlify */
-  var AUDIO_SRC = "assets/audio/inflation-ambient.mp3";
+  var TRACKS = { usual: "assets/audio/inflation-ambient.mp3", newyear: "assets/audio/newyear-festive.mp3" };
+  /* В новогоднем режиме играет праздничный трек, в обычном — основной */
+  function audioSrc() { return window.QI_NEWYEAR && window.QI_NEWYEAR.on() ? TRACKS.newyear : TRACKS.usual; }
   var VOL_KEY = "qi_volume", MUTE_KEY = "qi_muted", SESSION_KEY = "qi_audio";
   var DEFAULT_VOL = 0.22;
 
@@ -153,14 +155,14 @@
     });
     audio.addEventListener("error", function () { state = "missing"; sync(); });
     audio.addEventListener("timeupdate", save);
-    audio.src = AUDIO_SRC;
+    audio.src = audioSrc();
     return audio;
   }
 
   function play() {
     var a = ensureAudio();
     if (state === "on") return;
-    if (state === "missing") { a.src = AUDIO_SRC; a.load(); }
+    if (state === "missing") { a.src = audioSrc(); a.load(); }
     state = "loading"; sync();
     var p = a.play();
     if (p && p.catch) p.catch(function (err) {
@@ -168,6 +170,14 @@
       state = err && err.name === "NotAllowedError" ? "blocked" : "missing";
       sync();
     });
+  }
+
+  /* Смена трека вместе с новогодним режимом; если музыка играла, она продолжает играть */
+  function switchTrack() {
+    if (!audio) return;
+    var was = state === "on" || state === "loading";
+    state = "off"; audio.src = audioSrc();
+    if (was) play(); else { ssSet({ on: false, t: 0 }); sync(); }
   }
 
   function pause() {
@@ -246,6 +256,7 @@
     document.querySelectorAll("[data-audio-vol]").forEach(function (r) {
       r.addEventListener("input", function () { setVolume(+r.value); });
     });
+    document.addEventListener("newyearchange", switchTrack);
     window.addEventListener("pagehide", function () { save(); leaving = true; });
     window.addEventListener("pageshow", function (e) { if (e.persisted) { leaving = false; sync(); } });
 
