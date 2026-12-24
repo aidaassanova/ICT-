@@ -207,12 +207,25 @@
       default: return t("faq." + id);
     }
   }
+  function define(q) { var id = findTerm(q); return id ? { title: t("term." + id), text: definition(id) } : null; }
+  /* Вопрос с годом, регионом, товаром или группой разбирает агент (agent.js); чат показывает его короткий ответ.
+     Термины и частые вопросы без таких уточнений объясняются готовым текстом. */
+  var talk = { last: null }, SAME = { why: 1, power: 1, nybasket: 1, maxYear: 1, forecast: 1 };
   function reply(q) {
-    var text = norm(q), f = FAQ.filter(function (x) { return x.re.test(text); })[0];
-    if (f) return { title: null, text: faqText(f.id) };
-    var id = findTerm(q);
-    if (id) return { title: t("term." + id), text: definition(id) };
-    return { title: null, text: t("ch.unknown", { list: TERMS.map(function (x) { return t("term." + x.id); }).join(", ") }) };
+    var text = norm(q), plain = String(q).trim().toLowerCase(), A = window.QI_AGENT;
+    var exact = TERMS.filter(function (x) { return t("term." + x.id).toLowerCase() === plain; })[0];
+    if (exact) return { title: t("term." + exact.id), text: definition(exact.id) };
+    var det = A.detect(q, talk), f = det.frame, slots = f.years.length || f.regions.length || f.items.length || f.rate || f.groups.length;
+    var social = FAQ.filter(function (x) { return /^(hello|thanks|you)$/.test(x.id) && x.re.test(text); })[0];
+    if (social && (det.topic === "unknown" || social.id === "you")) return { title: null, text: faqText(social.id) };
+    if (det.topic === "define" || (det.topic !== "unknown" && !slots && !f.months.length && !f.place && f.amount === null && f.words <= 2)) { var d = define(q); if (d) return d; }
+    if (SAME[det.topic] && !f.years.length) return { title: null, text: faqText(det.topic) };
+    if (det.topic === "rank" && det.plain) return { title: null, text: faqText("products") };
+    if (det.topic !== "unknown" && det.topic !== "define") {
+      if (!/^(no|ask)/.test(det.topic)) talk.last = f;
+      return { title: null, text: A.analyse(det).text };
+    }
+    return define(q) || { title: null, text: t("ch.unknown", { list: TERMS.map(function (x) { return t("term." + x.id); }).join(", ") }) };
   }
 
   function bubble(log, who, text, title) {
@@ -301,5 +314,5 @@
     document.addEventListener("langchange", renderChips);
   }
 
-  window.QI_CHAT = { init: init, reply: reply, findTerm: findTerm };
+  window.QI_CHAT = { init: init, reply: reply, findTerm: findTerm, define: define };
 })();
