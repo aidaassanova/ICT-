@@ -216,59 +216,115 @@
     renderContrib();
   }
 
+  /* ---------------- Общее для графиков ---------------- */
+  /* Один показатель — один цвет во всех графиках (палитра --c-* в styles.css) */
+  var GROUPS = [
+    { key: "food", label: "cat.food", long: "cat.food.long", color: "var(--c-food)" },
+    { key: "nonfood", label: "cat.nonfood", long: "cat.nonfood.long", color: "var(--c-nonfood)" },
+    { key: "services", label: "cat.services", long: "cat.services.long", color: "var(--c-services)" }
+  ];
+  function group(key) { return GROUPS.filter(function (g) { return g.key === key; })[0]; }
+  function arrow(v) { return v > 0 ? '<span class="ar ar--up">▲</span> ' : v < 0 ? '<span class="ar ar--down">▼</span> ' : ""; }
+  function spct(v) { return signed(v) + "%"; }
+  function round1(v) { return Math.round(v * 10) / 10; }
+  function maxBy(list, f) { return list.reduce(function (a, b) { return f(b) > f(a) ? b : a; }); }
+  function minBy(list, f) { return list.reduce(function (a, b) { return f(b) < f(a) ? b : a; }); }
+  function diffText(v, prev) { var d = round1(v - prev); return (d > 0 ? "▲ " : d < 0 ? "▼ " : "") + signed(d) + " " + t("unit.pp"); }
+  function setLegend(id, items) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = items.map(function (s) { return '<li><i class="' + (s.line ? "is-line" : "") + '" style="background:' + s.color + '"></i>' + esc(s.name) + "</li>"; }).join("");
+  }
+  /* Короткий вывод под графиком; все числа берутся из данных, а не пишутся в тексте */
+  function setInsight(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = "<b>" + esc(t("chart.what")) + "</b> " + esc(text);
+  }
+  function hTicks(max, step, pos) {
+    var out = [];
+    for (var v = 0; v <= max + 1e-9; v += step) out.push({ pos: pos(v), label: num(v, step < 1 ? 1 : 0) });
+    return out;
+  }
+  /* Вывод «что подорожало сильнее» для месячных данных — общий для графика и анимации */
+  function catsInsight(row) {
+    var a = maxBy(GROUPS, function (g) { return row[g.key]; }), b = minBy(GROUPS, function (g) { return row[g.key]; });
+    return t("ins.cats", { y: row.year, a: t(a.label), av: signed(row[a.key]), b: t(b.label), bv: signed(row[b.key]) });
+  }
+  function catsTip(g, row, prev) {
+    var rows = [[t("tip.period"), t("tip.nov", { y: row.year })], [t("tip.mom"), pct(row[g.key])]];
+    if (prev) rows.push([t("tip.prevNov", { y: prev.year }), pct(prev[g.key])], [t("tip.diff"), diffText(row[g.key], prev[g.key])]);
+    return { title: t(g.label), rows: rows };
+  }
+  window.QI_CHART_TEXT = { groups: GROUPS, setInsight: setInsight, catsInsight: catsInsight, catsTip: catsTip, hTicks: hTicks };
+
   function renderDynamics() {
     var fig = document.getElementById("dynChart");
     if (!fig) return;
     document.querySelectorAll("[data-dyn-mode]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-dyn-mode") === dynMode));
     });
-    var title = document.getElementById("dynTitle"), legend = document.getElementById("dynLegend");
     var meta = document.getElementById("dynMeta"), table = document.getElementById("dynTable");
-    var rows = "", head = "", cfg;
+    var title = t("dyn.chart." + dynMode);
+    document.getElementById("dynTitle").textContent = title;
+    var yearHead = '<th scope="col">' + esc(t("dyn.col.year")) + "</th>";
+    var head, rows;
+
+    /* Один показатель (вся инфляция): годовая — столбцы, месячная — линия; цвет один и тот же */
+    function single(list, key, yLabel, tipKey, legendKey, draw, tickDigits) {
+      var val = function (r) { return r[key]; };
+      var hi = maxBy(list, val), lo = minBy(list, val);
+      draw(fig, {
+        title: title, xLabel: t("ax.year"), yLabel: yLabel,
+        categories: list.map(function (r) { return String(r.year); }),
+        series: [{ name: t("cat.total"), color: "var(--c-total)", values: list.map(val) }],
+        notes: list.map(function (r) { return r === hi ? t("tag.high") : r === lo ? t("tag.low") : ""; }),
+        format: pct, formatTick: function (v) { return num(v, tickDigits) + "%"; },
+        tip: function (s, i) {
+          var r = list[i], p = list[i - 1];
+          var out = [[t("tip.period"), t("tip.nov", { y: r.year })], [t(tipKey), pct(val(r))]];
+          if (p) out.push([t("tip.prevNov", { y: p.year }), pct(val(p))], [t("tip.diff"), diffText(val(r), val(p))]);
+          return { title: s.name, rows: out };
+        }
+      });
+      setLegend("dynLegend", [{ name: t(legendKey), color: "var(--c-total)" }]);
+      head = yearHead + '<th scope="col">' + esc(t("dyn.col.value")) + '</th><th scope="col">' + esc(t("dyn.col.change")) + "</th>";
+      rows = list.map(function (r, i) {
+        return '<tr><th scope="row">' + r.year + "</th><td>" + esc(num(val(r))) + "</td><td>" + (i ? changeBadge(val(r) - val(list[i - 1])) : "—") + "</td></tr>";
+      }).join("");
+      return { hi: hi, lo: lo, last: list[list.length - 1], prev: list[list.length - 2] };
+    }
+    function verb(v) { return t(v < 0 ? "w.fell" : "w.rose"); }
 
     if (dynMode === "annual") {
-      var a = D.annualNov;
-      cfg = { title: t("dyn.chart.annual"), categories: a.map(function (r) { return String(r.year); }),
-        series: [{ name: t("cat.total"), color: "var(--chart-1)", values: a.map(function (r) { return r.value; }) }],
-        format: pct, formatTick: function (v) { return num(v, 0); } };
-      C.bars(fig, cfg);
-      title.textContent = t("dyn.chart.annual");
-      legend.innerHTML = "";
+      var a = single(D.annualNov, "value", t("ax.yoy"), "tip.yoy", "lg.annual", C.bars, 0);
+      var v = a.last.value, pv = a.prev.value;
+      setInsight("dynInsight", [
+        t("ins.annual.base", { p: a.last.year - 1, y: a.last.year, w: verb(v), v: num(Math.abs(v)), m: num(Math.round(1000 * (1 + v / 100)), 0) }),
+        v > 0 && v < pv ? t("ins.annual.slower", { pv: num(pv) }) : v > pv ? t("ins.annual.faster", { pv: num(pv) }) : "",
+        t("ins.annual.max", { y: a.hi.year, v: num(a.hi.value) })
+      ].filter(Boolean).join(" "));
       meta.innerHTML = metaHTML(t("dyn.period.annual"), "unit.yoy");
-      head = "<th scope=\"col\">" + esc(t("dyn.col.year")) + "</th><th scope=\"col\">" + esc(t("dyn.col.value")) + "</th><th scope=\"col\">" + esc(t("dyn.col.change")) + "</th>";
-      rows = a.map(function (r, i) {
-        return "<tr><th scope=\"row\">" + r.year + "</th><td>" + esc(num(r.value)) + "</td><td>" + (i ? changeBadge(r.value - a[i - 1].value) : "—") + "</td></tr>";
-      }).join("");
     } else if (dynMode === "monthly") {
-      var m = D.monthlyNov;
-      cfg = { title: t("dyn.chart.monthly"), categories: m.map(function (r) { return String(r.year); }),
-        series: [{ name: t("cat.total"), color: "var(--chart-1)", values: m.map(function (r) { return r.total; }) }],
-        format: pct, formatTick: function (v) { return num(v, 1); } };
-      C.line(fig, cfg);
-      title.textContent = t("dyn.chart.monthly");
-      legend.innerHTML = "";
+      var m = single(D.monthlyNov, "total", t("ax.mom"), "tip.mom", "lg.monthly", C.line, 1);
+      setInsight("dynInsight", t("ins.monthly", {
+        y: m.last.year, w: verb(m.last.total), v: num(Math.abs(m.last.total)), ya: m.hi.year, a: num(m.hi.total), b: num(m.lo.total),
+        yb: D.monthlyNov.filter(function (r) { return r.total === m.lo.total; }).map(function (r) { return r.year; }).join(", ")
+      }));
       meta.innerHTML = metaHTML(t("dyn.period.monthly"), "unit.mom");
-      head = "<th scope=\"col\">" + esc(t("dyn.col.year")) + "</th><th scope=\"col\">" + esc(t("dyn.col.value")) + "</th><th scope=\"col\">" + esc(t("dyn.col.change")) + "</th>";
-      rows = m.map(function (r, i) {
-        return "<tr><th scope=\"row\">" + r.year + "</th><td>" + esc(num(r.total)) + "</td><td>" + (i ? changeBadge(r.total - m[i - 1].total) : "—") + "</td></tr>";
-      }).join("");
     } else {
       var mc = D.monthlyNov;
-      var series = [
-        { key: "food", name: t("cat.food"), color: "var(--chart-1)" },
-        { key: "nonfood", name: t("cat.nonfood"), color: "var(--chart-2)" },
-        { key: "services", name: t("cat.services"), color: "var(--chart-3)" }
-      ];
-      series.forEach(function (s) { s.values = mc.map(function (r) { return r[s.key]; }); });
-      cfg = { title: t("dyn.chart.cats"), categories: mc.map(function (r) { return String(r.year); }), series: series,
-        format: pct, formatTick: function (v) { return num(v, 1); } };
-      C.bars(fig, cfg);
-      title.textContent = t("dyn.chart.cats");
-      legend.innerHTML = series.map(function (s) { return '<li><i style="background:' + s.color + '"></i>' + esc(s.name) + "</li>"; }).join("");
+      C.bars(fig, {
+        title: title, xLabel: t("ax.year"), yLabel: t("ax.mom"),
+        categories: mc.map(function (r) { return String(r.year); }),
+        series: GROUPS.map(function (g) { return { name: t(g.label), group: g, color: g.color, values: mc.map(function (r) { return r[g.key]; }) }; }),
+        format: pct, formatTick: function (x) { return num(x, 1) + "%"; },
+        tip: function (s, i) { return catsTip(s.group, mc[i], mc[i - 1]); }
+      });
+      setLegend("dynLegend", GROUPS.map(function (g) { return { name: t(g.long), color: g.color }; }));
+      setInsight("dynInsight", catsInsight(mc[mc.length - 1]));
       meta.innerHTML = metaHTML(t("dyn.period.monthly"), "unit.mom");
-      head = "<th scope=\"col\">" + esc(t("dyn.col.year")) + "</th>" + series.map(function (s) { return "<th scope=\"col\">" + esc(s.name) + "</th>"; }).join("");
+      head = yearHead + GROUPS.map(function (g) { return '<th scope="col">' + esc(t(g.label)) + "</th>"; }).join("");
       rows = mc.map(function (r) {
-        return "<tr><th scope=\"row\">" + r.year + "</th>" + series.map(function (s) { return "<td>" + esc(num(r[s.key])) + "</td>"; }).join("") + "</tr>";
+        return '<tr><th scope="row">' + r.year + "</th>" + GROUPS.map(function (g) { return "<td>" + esc(num(r[g.key])) + "</td>"; }).join("") + "</tr>";
       }).join("");
     }
     table.innerHTML = "<caption>" + esc(t("dyn.tableCaption")) + "</caption><thead><tr>" + head + "</tr></thead><tbody>" + rows + "</tbody>";
@@ -279,20 +335,18 @@
     var host = document.getElementById("catCards");
     if (!host) return;
     var k = D.kpi;
-    var items = [
-      { key: "cat.food", v: k.food, prev: k.foodOct, color: "var(--chart-1)" },
-      { key: "cat.nonfood", v: k.nonfood, prev: k.nonfoodOct, color: "var(--chart-2)" },
-      { key: "cat.services", v: k.services, prev: k.servicesOct, color: "var(--chart-3)" }
-    ];
-    var max = Math.max(k.food, k.nonfood, k.services);
-    host.innerHTML = items.map(function (c) {
-      var delta = Math.round((c.v - c.prev) * 10) / 10;
+    var max = Math.max.apply(null, GROUPS.map(function (g) { return k[g.key]; }));
+    host.innerHTML = GROUPS.map(function (g) {
+      var v = k[g.key], prev = k[g.key + "Oct"], delta = round1(v - prev);
       var word = delta < 0 ? t("word.slower") : delta > 0 ? t("word.faster") : t("word.same");
-      return '<div class="card kpi kpi--quiet"><span class="kpi__label">' + esc(t(c.key)) + "</span>" +
-        '<span class="kpi__value">' + esc(num(c.v)) + '<span class="kpi__unit">%</span></span>' +
-        '<div class="hbar__track" aria-hidden="true"><div class="hbar__fill" style="width:' + (c.v / max * 100).toFixed(1) + "%;background:" + c.color + '"></div></div>' +
-        '<span class="kpi__note">' + esc(t("dyn.vsOct", { v: num(c.prev) })) + " · " + changeBadge(delta) + " " + esc(word) + "</span></div>";
+      var tip = C.tipAttr(t(g.label), [[t("tip.period"), "11.2026"], [t("tip.yoy"), pct(v)], [t("tip.prevMonth"), pct(prev)], [t("tip.diff"), diffText(v, prev)]]);
+      return '<div class="card kpi kpi--quiet"' + tip + '><span class="kpi__label">' + esc(t(g.long)) + "</span>" +
+        '<span class="kpi__value">' + esc(num(v)) + '<span class="kpi__unit">%</span></span>' +
+        '<div class="hbar__track" aria-hidden="true"><div class="hbar__fill" style="width:' + (Math.max(0, v) / max * 100).toFixed(1) + "%;background:" + g.color + '"></div></div>' +
+        '<span class="kpi__note">' + esc(t("dyn.vsOct", { v: num(prev) })) + " · " + changeBadge(delta) + " " + esc(word) + "</span></div>";
     }).join("");
+    var a = maxBy(GROUPS, function (g) { return k[g.key]; }), b = minBy(GROUPS, function (g) { return k[g.key]; });
+    setInsight("catInsight", t("ins.groups", { a: t(a.label), av: signed(k[a.key]), b: t(b.label), bv: signed(k[b.key]) }));
     var meta = document.getElementById("catMeta");
     if (meta) { meta.innerHTML = metaHTML("11.2026", "unit.yoy"); I.apply(meta); }
   }
@@ -301,13 +355,16 @@
     var host = document.getElementById("contrib");
     if (!host) return;
     var g = D.contributions.groups;
-    var names = { food: "cat.food", nonfood: "cat.nonfood", services: "cat.services" };
-    var max = Math.max.apply(null, g.map(function (x) { return x.contrib; }));
-    host.innerHTML = g.map(function (x) {
-      return '<li class="hbar"><span class="hbar__name">' + esc(t(names[x.id])) + '<span class="hbar__tag">' + esc(num(x.rate)) + "%</span></span>" +
-        '<span class="hbar__track"><span class="hbar__fill" style="width:' + (x.contrib / max * 100).toFixed(1) + '%"></span></span>' +
+    var scale = Math.ceil(Math.max.apply(null, g.map(function (x) { return x.contrib; })));
+    host.innerHTML = C.hbarAxis(t("ax.group"), hTicks(scale, 1, function (v) { return v / scale * 100; }), t("ax.pp")) + g.map(function (x) {
+      var c = group(x.id);
+      var tip = C.tipAttr(t(c.label), [[t("tip.period"), "11.2026"], [t("tip.yoy"), pct(x.rate)], [t("tip.contrib"), num(x.contrib, 3) + " " + t("unit.pp")]]);
+      return '<li class="hbar"' + tip + '><span class="hbar__name">' + esc(t(c.label)) + '<span class="hbar__tag">' + esc(t("tip.yoy") + ": " + pct(x.rate)) + "</span></span>" +
+        '<span class="hbar__track"><span class="hbar__fill" style="width:' + (x.contrib / scale * 100).toFixed(1) + "%;background:" + c.color + '"></span></span>' +
         '<span class="hbar__val">' + esc(num(x.contrib, 3)) + "</span></li>";
     }).join("");
+    var top = maxBy(g, function (x) { return x.contrib; });
+    setInsight("contribInsight", t("ins.contrib", { a: t(group(top.id).label), v: num(top.contrib, 3), t: num(D.kpi.annual) }));
     /* Это учебная расчётная оценка: публикация БНС указана только как источник темпов роста, не весов */
     var meta = document.getElementById("contribMeta");
     if (meta) {
@@ -402,14 +459,26 @@
 
     document.getElementById("regChartTitle").textContent = t("reg.chart", { y: reg.year });
     document.getElementById("regRef").textContent = t("reg.refLine", { v: num(kzv) });
-    document.getElementById("regBars").innerHTML = shown.map(function (r) {
-      var cls = "hbar" + (r.type === "country" ? " is-country" : "") + (r[y] === maxR[y] && r.type !== "country" ? " is-max" : "") + (r[y] === minR[y] && r.type !== "country" ? " is-min" : "");
-      var tag = r[y] === maxR[y] && r.type !== "country" ? "▲ " + t("reg.max") : r[y] === minR[y] && r.type !== "country" ? "▼ " + t("reg.min") : "";
-      return '<li class="' + cls + '"><span class="hbar__name">' + esc(regName(r)) + (tag ? '<span class="hbar__tag">' + esc(tag) + "</span>" : "") + "</span>" +
-        '<span class="hbar__track"><span class="hbar__fill" style="width:' + (r[y] / scaleMax * 100).toFixed(1) + '%"></span>' +
-        '<span class="hbar__ref" style="left:' + (kzv / scaleMax * 100).toFixed(1) + '%"></span></span>' +
+    setLegend("regLegend", [
+      { name: t("lg.max"), color: "var(--c-high)" }, { name: t("lg.min"), color: "var(--c-low)" },
+      { name: t("lg.kz"), color: "var(--c-avg)" }, { name: t("lg.other"), color: "var(--c-region)" }
+    ]);
+    var pos = function (v) { return v / scaleMax * 100; };
+    document.getElementById("regBars").innerHTML = C.hbarAxis(t("ax.region"), hTicks(scaleMax, 5, pos), t("ax.unit")) + shown.map(function (r) {
+      var country = r.type === "country", hi = !country && r[y] === maxR[y], lo = !country && r[y] === minR[y];
+      var cls = "hbar" + (country ? " is-country" : "") + (hi ? " is-max" : "") + (lo ? " is-min" : "");
+      var tag = hi ? t("tag.high") : lo ? t("tag.low") : "";
+      var tip = [[t("tip.period"), t("tip.nov", { y: reg.year })], [t("tip.yoy"), pct(r[y])]];
+      var prev = r["y" + (reg.year - 1)];
+      if (typeof prev === "number") tip.push([t("tip.prevYear"), pct(prev)], [t("tip.diff"), diffText(r[y], prev)]);
+      if (!country) tip.push([t("tip.kz"), pct(kzv)]);
+      return '<li class="' + cls + '"' + C.tipAttr(regName(r), tip) + '><span class="hbar__name">' + esc(regName(r)) + (tag ? '<span class="hbar__tag">' + esc(tag) + "</span>" : "") + "</span>" +
+        '<span class="hbar__track"><span class="hbar__fill" style="width:' + pos(r[y]).toFixed(1) + '%"></span>' +
+        '<span class="hbar__ref" style="left:' + pos(kzv).toFixed(1) + '%"></span></span>' +
         '<span class="hbar__val">' + esc(num(r[y])) + "%</span></li>";
     }).join("");
+    var tied = function (v) { return regions.filter(function (r) { return r[y] === v; }).map(regName).join(", "); };
+    setInsight("regInsight", t("ins.reg", { a: tied(maxR[y]), av: signed(maxR[y]), b: tied(minR[y]), bv: signed(minR[y]) }));
     var tg = document.getElementById("regToggle");
     tg.setAttribute("aria-expanded", String(reg.expanded));
     tg.textContent = reg.expanded ? t("reg.collapse") : t("reg.showAll");
@@ -471,8 +540,8 @@
         var ch = x.change, vs = x.vsKz;
         return '<tr class="' + (x.r.type === "country" ? "is-country" : "") + '"><th scope="row" style="font-weight:inherit">' + esc(x.name) + "</th>" +
           "<td>" + esc(num(x.y2024)) + "</td><td>" + esc(num(x.y2025)) + "</td><td><strong>" + esc(num(x.y2026)) + "</strong></td>" +
-          '<td class="chg ' + (ch < 0 ? "chg--down" : ch > 0 ? "chg--up" : "") + '">' + (ch < 0 ? "▼ " : ch > 0 ? "▲ " : "") + esc(signed(ch)) + "</td>" +
-          '<td class="chg ' + (vs < 0 ? "chg--down" : vs > 0 ? "chg--up" : "") + '">' + (x.r.type === "country" ? "—" : (vs < 0 ? "▼ " : vs > 0 ? "▲ " : "= ") + esc(signed(vs))) + "</td></tr>";
+          '<td class="chg">' + arrow(ch) + esc(signed(ch)) + "</td>" +
+          '<td class="chg">' + (x.r.type === "country" ? "—" : (arrow(vs) || "= ") + esc(signed(vs))) + "</td></tr>";
       }).join("");
     }
     var regCount = rows.filter(function (x) { return x.r.type !== "country"; }).length;
@@ -534,15 +603,20 @@
     var max = Math.max.apply(null, items.map(function (x) { return x.rate; }));
     var range = max - min, zero = -min / range * 100;
     function rows(list) {
-      return list.map(function (x) {
+      return C.hbarAxis(t("ax.item"), hTicks(max, 10, function (v) { return zero + v / range * 100; }), t("ax.unit")) + list.map(function (x) {
         var w = Math.abs(x.rate) / range * 100;
         var left = x.rate >= 0 ? zero : zero - w;
-        return '<li class="hbar"><span class="hbar__name">' + esc(x.name[I.lang] || x.name.ru) + "</span>" +
-          '<span class="hbar__track"><span class="hbar__fill' + (x.rate < 0 ? " is-neg" : "") + '" style="left:' + left.toFixed(1) + "%;width:" + w.toFixed(1) + '%"></span>' +
+        var name = x.name[I.lang] || x.name.ru;
+        var tip = C.tipAttr(name, [[t("tip.period"), "11.2026"], [t("tip.change"), spct(x.rate)], [t(group(x.group).label), t(x.rate < 0 ? "lg.down" : "lg.up")]]);
+        return '<li class="hbar"' + tip + '><span class="hbar__name">' + esc(name) + "</span>" +
+          '<span class="hbar__track"><span class="hbar__fill ' + (x.rate < 0 ? "is-neg" : "is-pos") + '" style="left:' + left.toFixed(1) + "%;width:" + w.toFixed(1) + '%"></span>' +
           '<span class="hbar__ref" style="left:' + zero.toFixed(1) + '%"></span></span>' +
-          '<span class="hbar__val">' + (x.rate < 0 ? "▼ " : "▲ ") + esc(num(x.rate)) + "%</span></li>";
+          '<span class="hbar__val">' + arrow(x.rate) + esc(spct(x.rate)) + "</span></li>";
       }).join("");
     }
+    setLegend("pricesLegend", [{ name: "▲ " + t("lg.up"), color: "var(--c-up)" }, { name: "▼ " + t("lg.down"), color: "var(--c-down)" }]);
+    var first = items[0], last = items[items.length - 1];
+    setInsight("pricesInsight", t("ins.prices", { a: first.name[I.lang] || first.name.ru, av: signed(first.rate), b: last.name[I.lang] || last.name.ru, bv: signed(last.rate) }));
     var up = items.filter(function (x) { return x.rate > 0; });
     host.innerHTML = rows(up.slice(0, TOP_UP));
     document.getElementById("pricesDown").innerHTML = rows(items.filter(function (x) { return x.rate < 0; }));

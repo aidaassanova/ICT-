@@ -29,7 +29,7 @@
       "audio.missing": "Не удалось загрузить файл композиции.",
       "audio.blocked": "Браузер не разрешил воспроизведение. Нажмите ▶ ещё раз.",
       "audio.credit": "Фоновая AI-композиция создана с помощью Stable Audio",
-      "anim.title": "Анимация категорий: инфляция за месяц в ноябре 2022–2026",
+      "anim.title": "Как цены на продукты, товары и услуги менялись по годам",
       "anim.play": "▶ Воспроизвести",
       "anim.pause": "⏸ Пауза",
       "anim.replay": "↺ Сначала",
@@ -54,7 +54,7 @@
       "audio.missing": "Композиция файлын жүктеу мүмкін болмады.",
       "audio.blocked": "Браузер ойнатуға рұқсат бермеді. ▶ батырмасын қайта басыңыз.",
       "audio.credit": "Фондық AI-композиция Stable Audio көмегімен жасалды",
-      "anim.title": "Санаттар анимациясы: 2022–2026 жылдардағы қарашадағы айлық инфляция",
+      "anim.title": "Азық-түлік, тауарлар мен қызметтер бағасы жылдар бойынша қалай өзгерді",
       "anim.play": "▶ Ойнату",
       "anim.pause": "⏸ Кідірту",
       "anim.replay": "↺ Басынан",
@@ -79,7 +79,7 @@
       "audio.missing": "The track file could not be loaded.",
       "audio.blocked": "The browser did not allow playback. Press ▶ again.",
       "audio.credit": "The background AI composition was created using Stable Audio",
-      "anim.title": "Category animation: monthly inflation in November 2022–2026",
+      "anim.title": "How prices of food, goods and services changed year by year",
       "anim.play": "▶ Play",
       "anim.pause": "⏸ Pause",
       "anim.replay": "↺ Restart",
@@ -273,18 +273,16 @@
 
   /* ---------------- Анимация категорий ---------------- */
   var anim = { i: 4, timer: null };
-  var CATS = [
-    { key: "food", label: "cat.food", color: "var(--chart-1)" },
-    { key: "nonfood", label: "cat.nonfood", color: "var(--chart-2)" },
-    { key: "services", label: "cat.services", color: "var(--chart-3)" }
-  ];
+  /* Группы, цвета и тексты выводов — общие с графиками (app.js) */
+  var TX = window.QI_CHART_TEXT || null;
+  function groups() { return (TX || (TX = window.QI_CHART_TEXT)).groups; }
   function reduceMotion() {
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
   }
   function animMax() {
     var m = 0;
-    D.monthlyNov.forEach(function (r) { CATS.forEach(function (c) { m = Math.max(m, r[c.key]); }); });
-    return m;
+    D.monthlyNov.forEach(function (r) { groups().forEach(function (c) { m = Math.max(m, r[c.key]); }); });
+    return Math.ceil(m * 2) / 2; // до ближайших 0,5%, чтобы шкала была ровной
   }
   function renderAnimFrame() {
     var host = document.getElementById("animBars");
@@ -295,20 +293,23 @@
     slider.value = anim.i;
     slider.setAttribute("aria-valuetext", String(row.year));
     if (!host.children.length) {
-      host.innerHTML = CATS.map(function (c) {
-        return '<li class="hbar"><span class="hbar__name" data-i18n="' + c.label + '"></span>' +
+      host.innerHTML = '<li></li>' + groups().map(function (c) {
+        return '<li class="hbar"><span class="hbar__name" data-i18n="' + c.long + '"></span>' +
           '<span class="hbar__track"><span class="hbar__fill anim-fill" style="width:0;background:' + c.color + '"></span></span>' +
           '<span class="hbar__val"></span></li>';
       }).join("");
       I.apply(host);
     }
-    CATS.forEach(function (c, j) {
-      var li = host.children[j];
+    host.children[0].outerHTML = window.QI_CHARTS.hbarAxis(t("ax.group"), TX.hTicks(max, 0.5, function (v) { return v / max * 100; }), t("ax.unit"));
+    groups().forEach(function (c, j) {
+      var li = host.children[j + 1], info = TX.catsTip(c, row, D.monthlyNov[anim.i - 1]);
+      li.setAttribute("data-tip", info.title + info.rows.map(function (p) { return "\n" + p[0] + "\t" + p[1]; }).join(""));
       li.querySelector(".hbar__fill").style.width = (row[c.key] / max * 100).toFixed(1) + "%";
       li.querySelector(".hbar__val").textContent = num(row[c.key]) + "%";
     });
     var tot = document.getElementById("animTotal");
     if (tot) tot.textContent = t("cat.total") + ": " + num(row.total) + "%";
+    TX.setInsight("animInsight", TX.catsInsight(row));
   }
   function setPlayLabel() {
     var b = document.getElementById("animPlay");
