@@ -649,7 +649,7 @@
     if (meta) { meta.innerHTML = metaHTML("11.2026", "unit.yoy"); I.apply(meta); }
   }
 
-  /* ---------------- Вкладки (ARIA tabs): AI-аналитик / объяснение терминов ---------------- */
+  /* ---------------- Вкладки (ARIA tabs): AI-агент / объяснение терминов ---------------- */
   function initTabs() {
     Array.prototype.forEach.call(document.querySelectorAll('[role="tablist"]'), function (list) {
       var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
